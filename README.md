@@ -13,7 +13,7 @@ A compact, high-speed, register-level firmware written in pure integer C (no `fl
 
 * **Ultra-Compact Footprint:** ~5.4 KB Flash, 399 B RAM — over 2.7 KB of Flash remains free.
 * **4 Hz Live Refresh & ×64 Oversampling:** Samples VBUS and Current 64 times every 64 ms on a 4.000 ms system tick (`TIM6`), delivering smooth, flicker-free updates 4 times per second instead of 1 Hz.
-* **Full Voltmeter Resolution:** Displays `X.XX V` up to `9.99 V` and `XX.X V` from `10.0 V` (instead of truncating tens of millivolts).
+* **Full Voltmeter Resolution:** Displays `X.XX V` up to `9.99 V` and `XX.X V` from `10.0 V` (instead of truncating tens of volts).
 * **Floating Voltage Trend Arrows (`UP` / `DN`):** Evaluates voltage stability every 2 seconds with a `±20 mV` hysteresis window. Clean power supplies keep both arrows off; ripple/sawtooth noise or cable voltage drops are immediately visible.
 * **LM358 Zero-Offset Calibration & 7 mA Deadband:** Eliminates bottom-rail op-amp offset drift at idle.
 * **Integer-Only NTC 10k Thermometer (`Beta` Engine):** Computes temperature via binary lead-bit logarithm interpolation without floating-point math, with `Shrt` (short) and `OPen` (open circuit) diagnostics.
@@ -99,4 +99,4 @@ All user parameters are stored in EEPROM (`DATA MEMORY`) and can be edited direc
   1. Disable Read-Out Protection (`OPTION BYTE` → `ROP = OFF`) and program option bytes first if unlocking a stock chip.
   2. Open the **`PROGRAM MEMORY`** tab, load the `.hex` file (STVP automatically filters Flash addresses), and program it.
   3. Switch to the **`DATA MEMORY`** tab, load **the exact same `.hex` file** (STVP automatically extracts EEPROM addresses `0x4000..0x4010`), and program it.
-* **Building from Source (`iar/` + `src/`):** Open `iar/KCX-017.eww` in **IAR Embedded Workbench for STM8** and press `F7`.
+* **Building from Source (iar/+inc/+src/):** Open KCX-017.eww in the repository root using IAR Embedded Workbench for STM8 and press F7.
