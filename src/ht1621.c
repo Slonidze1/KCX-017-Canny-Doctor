@@ -390,8 +390,8 @@ void lcd_render_acc(uint8_t mode, uint8_t blink_dot) {
     lcd_busy = 1;
 
     if (mode == MODE_E) {
-        /* Energy Wh: < 100.00 Wh -> XX.XX (dp3), >= 100.0 Wh -> 1XXX.X (dp4) */
-        if (acc_mwh < 100000UL) {
+        /* Energy Wh: < 200.00 Wh -> 1XX.XX (dp3), >= 200.0 Wh -> 1XXX.X (dp4) */
+        if (acc_mwh < 200000UL) {
             uint32_t cwh = (acc_mwh + 5UL) / 10UL;
             put_acc_5dig(cwh, 1, 1, 0, 0);
         } else {
@@ -402,7 +402,7 @@ void lcd_render_acc(uint8_t mode, uint8_t blink_dot) {
         /* Charge: <= 19999 mAh -> integer mAh + 'mAh', >= 20000 -> Ah (no 'mAh') */
         if (acc_mah <= 19999UL) {
             put_acc_5dig(acc_mah, 1, 0, 0, 1);
-        } else if (acc_mah < 100000UL) {
+        } else if (acc_mah < 200000UL) {
             uint32_t cah = (acc_mah + 5UL) / 10UL;
             put_acc_5dig(cah, 1, 1, 0, 0);
         } else {
