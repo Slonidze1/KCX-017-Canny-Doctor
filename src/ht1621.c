@@ -190,6 +190,7 @@ void lcd_init(void) {
 }
 
 void lcd_request_flush(void) {
+    flush_cnt = 0;
     lcd_due = 1;
 }
 
