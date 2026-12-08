@@ -99,4 +99,4 @@ All user parameters are stored in EEPROM (`DATA MEMORY`) and can be edited direc
   1. Disable Read-Out Protection (`OPTION BYTE` → `ROP = OFF`) and program option bytes first if unlocking a stock chip.
   2. Open the **`PROGRAM MEMORY`** tab, load the `.hex` file (STVP automatically filters Flash addresses), and program it.
   3. Switch to the **`DATA MEMORY`** tab, load **the exact same `.hex` file** (STVP automatically extracts EEPROM addresses `0x4000..0x4010`), and program it.
-* **Building from Source (iar/+inc/+src/):** Open KCX-017.eww in the repository root using IAR Embedded Workbench for STM8 and press F7.
+* **Building from Source (inc/+src/):** Open KCX-017.eww in the repository root using IAR Embedded Workbench for STM8 and press F7.
