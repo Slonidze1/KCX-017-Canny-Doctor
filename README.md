@@ -48,8 +48,8 @@ A compact, high-speed, register-level firmware written in pure integer C (no `fl
 
 | Mode | Parameter | Display Format |
 | :---: | :--- | :--- |
-| **`E`** | Energy (`Wh`) | `XX.XX` (`0.00..99.99 Wh`) → auto-scales to `1XXX.X` (`100.0..1999.9 Wh`) |
-| **`A`** | Charge (`mAh` / `Ah`) | `0..19999 mAh` with `mAh` icon → auto-scales to `20.00..1999.9 Ah` (`mAh` icon off) |
+| **`E`** | Energy (`Wh`) | `XX.XX` / `1XX.XX` (`0.00..199.99 Wh`) → auto-scales to `1XXX.X` (`200.0..1999.9 Wh`) |
+| **`A`** | Charge (`mAh` / `Ah`) | `0..19999 mAh` with `mAh` icon → `20.00..199.99 Ah` → `200.0..1999.9 Ah` (`mAh` icon off) |
 | **`t`** | Active Load Time | `MM.SS` (`00.00..59.59`) → auto-scales to `HH.MM` (`01.00..199.59`) with 1 Hz blinking dot (pauses when `CURR = 0`) |
 | **`P`** | Instant Power (`W`) | Fixed `XX.XX W` (`0.00..60.00 W`) |
 | **`C`** | NTC Temperature | `XX.X°` (`0.1 °C` resolution) or `Shrt` / `OPen` (visible only when `NTC_SUPPORT = 1`) |
