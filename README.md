@@ -99,4 +99,16 @@ All user parameters are stored in EEPROM (`DATA MEMORY`) and can be edited direc
   1. Disable Read-Out Protection (`OPTION BYTE` → `ROP = OFF`) and program option bytes first if unlocking a stock chip.
   2. Open the **`PROGRAM MEMORY`** tab, load the `.hex` file (STVP automatically filters Flash addresses), and program it.
   3. Switch to the **`DATA MEMORY`** tab, load **the exact same `.hex` file** (STVP automatically extracts EEPROM addresses `0x4000..0x4010`), and program it.
-* **Building from Source (inc/+src/):** Open KCX-017.eww in the repository root using IAR Embedded Workbench for STM8 and press F7.
+* **Building from Source (`inc/` + `src/`):** Open `KCX-017.eww` in the repository root using IAR Embedded Workbench for STM8 and press `F7`.
+
+### Case Programming Holes Pinout
+
+The tester enclosure provides **5 factory programming holes** for a pogo-pin header, though the pin order differs from the standard ST-LINK V2 connector (inherited from older PCB revisions). Counting **from the input USB cable side**:
+
+| Hole # | Signal | Notes |
+| :---: | :--- | :--- |
+| **1** | **`NRST`** | Hardware reset (`pin 4` STM8) |
+| **2** | **`3.3V`** | `3.3 V` supply (`pin 9` STM8) |
+| **3** | **`GND`** | Ground (`pin 7` STM8) |
+| **4** | **`SWIM`** | Single-wire debug/programming line (`pin 18` STM8) |
+| **5** | **`NC`** *(unconnected)* | Spare pad — ideal for routing the **`NTC`** line (`pin 2` / `PD5` via `10 kΩ` divider) to connect an external temperature probe through the factory case hole |
