@@ -14,7 +14,9 @@ extern volatile uint8_t lcd_busy;
 #define MODE_A              1   /* mAh / Ah */
 #define MODE_T              2   /* Time MM.SS / HH.MM */
 #define MODE_P              3   /* Power W */
-#define MODE_C              4   /* NTC Temperature °C */
+#define MODE_R              4   /* Load Resistance Ohm */
+#define MODE_C              5   /* NTC Temperature °C */
+#define MODE_CABLE          6   /* Cable Delta-R Ohm */
 
 /* Character codes for unified 7-segment font */
 enum {
@@ -37,7 +39,9 @@ enum {
     CH_P,       /* P */
     CH_b,       /* b */
     CH_c,       /* c */
-    CH_a        /* a */
+    CH_a,       /* a */
+    CH_DASH,    /* - */
+    CH_v        /* v */
 };
 
 void lcd_init(void);

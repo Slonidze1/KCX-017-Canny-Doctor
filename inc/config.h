@@ -19,4 +19,7 @@ extern __eeprom uint16_t BL_SLEEP_SEC;      /* Med -> Low timeout (sec) */
 
 extern __eeprom uint8_t  INTRO_STEP_4MS;    /* Intro marquee step in 4ms ticks (0 = off) */
 
+extern __eeprom uint8_t  SAVE_MODE_EN;      /* 0 = Always boot to E, 1 = Remember mode */
+extern __eeprom uint8_t  SAVED_MODE;        /* Last persisted bottom-row mode */
+
 #endif /* CONFIG_H */

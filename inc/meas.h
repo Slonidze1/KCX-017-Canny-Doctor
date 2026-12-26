@@ -20,11 +20,21 @@ extern uint32_t acc_mwh;
 extern uint32_t acc_mah;
 extern uint32_t acc_sec;
 
+/* Cable resistance delta-test state (RAM only) */
+extern uint8_t  cable_mode;
+extern uint8_t  cable_ref_set;
+extern uint32_t cable_ref_mohm;
+
 void meas_init(void);
 void meas_process_4ms(void);
 void meas_calibrate_zero(void);
 void meas_reset_counters(void);
 void meas_save_ring_if_dirty(void);
 void meas_set_ntc_support(uint8_t en);
+void meas_set_save_mode_en(uint8_t en);
+void meas_notify_mode_changed(void);
+void meas_save_mode_if_dirty(uint8_t mode);
+uint8_t meas_capture_cable_ref(void);
+void meas_exit_cable_mode(void);
 
 #endif /* MEAS_H */
