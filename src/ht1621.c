@@ -72,12 +72,13 @@ static const uint8_t font_7seg[] = {
     SEG_A | SEG_E | SEG_F | SEG_G,                          /* CH_F */
     SEG_A | SEG_D | SEG_E | SEG_F | SEG_G,                  /* CH_E */
     SEG_C | SEG_E | SEG_F | SEG_G,                          /* CH_h */
-    SEG_A | SEG_B | SEG_E | SEG_F | SEG_G,                  /* CH_P */
+    SEG_A | SEG_B | SEG_E | SEG_F | SEG_G,                          /* CH_P */
     SEG_C | SEG_D | SEG_E | SEG_F | SEG_G,                  /* CH_b */
     SEG_D | SEG_E | SEG_G,                                  /* CH_c */
-    SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_G           /* CH_a */
+    SEG_A | SEG_B | SEG_C | SEG_D | SEG_E | SEG_G,          /* CH_a */
+    SEG_G,                                                  /* CH_DASH */
+    SEG_C | SEG_D | SEG_E                                   /* CH_v */
 };
-
 
 /* Reverse 4 bits: canonical (0,1,2,3) -> top half (3,2,1,0) */
 static uint8_t rev4(uint8_t n) {
@@ -205,7 +206,6 @@ void lcd_service_4ms(void) {
         ht_flush_buffer();
     }
 }
-
 /* ========================================================================= */
 /* ZONE 1: VBUS VOLTMETER (V1=30/31, V2=28/29, V3=26/27) & ARROWS (seg 19)    */
 /* ========================================================================= */
@@ -326,16 +326,17 @@ void lcd_render_curr_text(uint8_t c1, uint8_t c2, uint8_t c3) {
 void lcd_render_mode(uint8_t mode) {
     uint8_t ch = CH_E;
 
-    if (mode == MODE_A)      ch = CH_A;
-    else if (mode == MODE_T) ch = CH_t;
-    else if (mode == MODE_P) ch = CH_P;
-    else if (mode == MODE_C) ch = CH_C;
+    if (mode == MODE_A)          ch = CH_A;
+    else if (mode == MODE_T)     ch = CH_t;
+    else if (mode == MODE_P)     ch = CH_P;
+    else if (mode == MODE_R)     ch = CH_r;
+    else if (mode == MODE_C)     ch = CH_DEG;
+    else if (mode == MODE_CABLE) ch = CH_C;
 
     lcd_busy = 1;
     put_digit_bot(5, 6, ch, 0);
     lcd_busy = 0;
 }
-
 /* ========================================================================= */
 /* ZONE 3: BOTTOM 5-DIGIT ACCUMULATOR                                        */
 /* C1('1')=seg19 bit0, C2=17/18, C3=1/0(+dp), C4=3/2(+dp), C5=7/4(+'mAh')    */
@@ -425,6 +426,83 @@ void lcd_render_acc(uint8_t mode, uint8_t blink_dot) {
         /* Power W (physically <= 60 W): fixed XX.XX (dp3) */
         uint32_t cw = (tel_pwr_mw + 5UL) / 10UL;
         put_acc_5dig(cw, 1, 1, 0, 0);
+    } else if (mode == MODE_R) {
+        /* Load Resistance Ohm: < 200.00 -> 1XX.XX (dp3), < 2000.0 -> 1XXX.X (dp4), >= 2000 -> ---- */
+        if (tel_curr_ma == 0U) {
+            set_c1_one(0);
+            put_digit_bot(17, 18, CH_DASH, 0);
+            put_digit_bot(1,  0,  CH_DASH, 0);
+            put_digit_bot(3,  2,  CH_DASH, 0);
+            put_digit_bot(7,  4,  CH_DASH, 0);
+        } else {
+            uint32_t r_mohm = ((uint32_t)tel_vbus_mv * 1000UL + (tel_curr_ma >> 1)) / tel_curr_ma;
+            if (r_mohm < 200000UL) {
+                uint32_t cohm = (r_mohm + 5UL) / 10UL;
+                put_acc_5dig(cohm, 1, 1, 0, 0);
+            } else if (r_mohm < 2000000UL) {
+                uint32_t dohm = (r_mohm + 50UL) / 100UL;
+                put_acc_5dig(dohm, 1, 0, 1, 0);
+            } else {
+                set_c1_one(0);
+                put_digit_bot(17, 18, CH_DASH, 0);
+                put_digit_bot(1,  0,  CH_DASH, 0);
+                put_digit_bot(3,  2,  CH_DASH, 0);
+                put_digit_bot(7,  4,  CH_DASH, 0);
+            }
+        }
+    } else if (mode == MODE_CABLE) {
+        /* Cable test mode: shows raw R until reference captured, then delta R = R - R_ref */
+        if (tel_curr_ma == 0U) {
+            set_c1_one(0);
+            put_digit_bot(17, 18, CH_DASH, 0);
+            put_digit_bot(1,  0,  CH_DASH, 0);
+            put_digit_bot(3,  2,  CH_DASH, 0);
+            put_digit_bot(7,  4,  CH_DASH, 0);
+        } else {
+            uint32_t r_mohm = ((uint32_t)tel_vbus_mv * 1000UL + (tel_curr_ma >> 1)) / tel_curr_ma;
+            if (!cable_ref_set) {
+                if (r_mohm < 200000UL) {
+                    uint32_t cohm = (r_mohm + 5UL) / 10UL;
+                    put_acc_5dig(cohm, 1, 1, 0, 0);
+                } else if (r_mohm < 2000000UL) {
+                    uint32_t dohm = (r_mohm + 50UL) / 100UL;
+                    put_acc_5dig(dohm, 1, 0, 1, 0);
+                } else {
+                    set_c1_one(0);
+                    put_digit_bot(17, 18, CH_DASH, 0);
+                    put_digit_bot(1,  0,  CH_DASH, 0);
+                    put_digit_bot(3,  2,  CH_DASH, 0);
+                    put_digit_bot(7,  4,  CH_DASH, 0);
+                }
+            } else {
+                int32_t diff_mohm = (int32_t)r_mohm - (int32_t)cable_ref_mohm;
+                if (diff_mohm >= 0L) {
+                    uint32_t udiff = (uint32_t)diff_mohm;
+                    if (udiff < 200000UL) {
+                        uint32_t cohm = (udiff + 5UL) / 10UL;
+                        put_acc_5dig(cohm, 1, 1, 0, 0);
+                    } else if (udiff < 2000000UL) {
+                        uint32_t dohm = (udiff + 50UL) / 100UL;
+                        put_acc_5dig(dohm, 1, 0, 1, 0);
+                    } else {
+                        set_c1_one(0);
+                        put_digit_bot(17, 18, CH_DASH, 0);
+                        put_digit_bot(1,  0,  CH_DASH, 0);
+                        put_digit_bot(3,  2,  CH_DASH, 0);
+                        put_digit_bot(7,  4,  CH_DASH, 0);
+                    }
+                } else {
+                    uint32_t udiff = (uint32_t)(-diff_mohm);
+                    uint32_t cohm = (udiff + 5UL) / 10UL;
+                    if (cohm > 999UL) cohm = 999UL;
+                    set_c1_one(0);
+                    put_digit_bot(17, 18, CH_DASH, 0);
+                    put_digit_bot(1,  0,  (uint8_t)(cohm / 100U), 1);
+                    put_digit_bot(3,  2,  (uint8_t)((cohm / 10U) % 10U), 0);
+                    put_digit_bot(7,  4,  (uint8_t)(cohm % 10U), 0);
+                }
+            }
+        }
     } else {
         /* Mode C: NTC Temperature with 0.1 °C (e.g. 25.4°) or Shrt / OPen */
         if (ntc_status == NTC_STAT_SHORT) {

@@ -20,3 +20,5 @@ __root __eeprom uint16_t BL_SLEEP_SEC   = 660;      /* Med -> Low timeout (sec) 
 
 __root __eeprom uint8_t  INTRO_STEP_4MS = 40;       /* 40 * 4 ms = 160 ms per step */
 
+__root __eeprom uint8_t  SAVE_MODE_EN   = 1;        /* 0x4011: 1 = Remember active mode */
+__root __eeprom uint8_t  SAVED_MODE     = 0;        /* 0x4012: Default MODE_E (0) */

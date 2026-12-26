@@ -35,12 +35,20 @@ uint32_t acc_mwh      = 0;
 uint32_t acc_mah      = 0;
 uint32_t acc_sec      = 0;
 
+/* Cable resistance delta-test state (RAM only) */
+uint8_t  cable_mode     = 0;
+uint8_t  cable_ref_set  = 0;
+uint32_t cable_ref_mohm = 0;
+
 /* Ring buffer state */
 static uint32_t ring_seq    = 0;
 static uint8_t  ring_slot   = 0;
 static uint32_t saved_mwh   = 0;
 static uint32_t saved_mah   = 0;
 static uint32_t saved_sec   = 0;
+
+/* Delayed mode persistence counter (incremented in 10s save tick) */
+static uint8_t  mode_save_cnt = 0;
 
 /* Oversampling x64 accumulators (16 ticks x 4 samples = 64 samples / 64 ms) */
 static uint16_t sum_vbus   = 0;
@@ -220,7 +228,6 @@ void meas_init(void) {
     /* Restore latest accumulators from EEPROM ring buffer */
     ring_load_latest();
 }
-
 /* Called every 4 ms from main loop */
 void meas_process_4ms(void) {
     /* 1. Sample VBUS (4x) and CURR (4x) */
@@ -259,8 +266,8 @@ void meas_process_4ms(void) {
         /* NTC temperature calculation (runs regardless of NTC_SUPPORT display flag) */
         tel_temp_c10 = ntc_calculate(avg_ntc, NTC_BETA);
 
-        /* Integrate mWh, mAh and active time over 64 ms window */
-        if (tel_curr_ma > 0) {
+        /* Integrate mWh, mAh and active time over 64 ms window (frozen in cable test mode) */
+        if (tel_curr_ma > 0 && !cable_mode) {
             rem_mws += tel_pwr_mw * 64UL;
             while (rem_mws >= 3600000UL) {
                 rem_mws -= 3600000UL;
@@ -322,4 +329,47 @@ void meas_set_ntc_support(uint8_t en) {
     eeprom_unlock();
     ee_write_u8((void *)&NTC_SUPPORT, en ? 1 : 0);
     eeprom_lock();
+}
+
+void meas_set_save_mode_en(uint8_t en) {
+    eeprom_unlock();
+    ee_write_u8((void *)&SAVE_MODE_EN, en ? 1 : 0);
+    eeprom_lock();
+}
+
+void meas_notify_mode_changed(void) {
+    mode_save_cnt = 0;
+}
+
+void meas_save_mode_if_dirty(uint8_t mode) {
+    if (!SAVE_MODE_EN) {
+        mode_save_cnt = 0;
+        return;
+    }
+
+    if (mode != SAVED_MODE) {
+        if (++mode_save_cnt > 1) {
+            eeprom_unlock();
+            ee_write_u8((void *)&SAVED_MODE, mode);
+            eeprom_lock();
+            mode_save_cnt = 0;
+        }
+    } else {
+        mode_save_cnt = 0;
+    }
+}
+
+uint8_t meas_capture_cable_ref(void) {
+    if (tel_curr_ma == 0U) return 0;
+    uint32_t r_mohm = ((uint32_t)tel_vbus_mv * 1000UL + (tel_curr_ma >> 1)) / tel_curr_ma;
+    if (r_mohm >= 2000000UL) return 0;
+    cable_ref_mohm = r_mohm;
+    cable_ref_set  = 1;
+    return 1;
+}
+
+void meas_exit_cable_mode(void) {
+    cable_mode     = 0;
+    cable_ref_set  = 0;
+    cable_ref_mohm = 0;
 }
